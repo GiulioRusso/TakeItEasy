@@ -114,8 +114,8 @@ fi
 
 # --- 5. Tag and release -----------------------------------------------------------------------
 step "Release $TAG"
-git tag -a "$TAG" -m "take-it-easy $VERSION"
+git tag -a "$TAG" -m "TakeItEasy $VERSION"
 git push origin "$TAG"
-gh release create "$TAG" "$ZIP" --title "take-it-easy $VERSION" --generate-notes
+gh release create "$TAG" "$ZIP" --title "TakeItEasy $VERSION" --generate-notes
 echo
 echo "Published: $(gh release view "$TAG" --json url -q .url)"
