@@ -199,7 +199,7 @@ flowchart TD
     Zip --> NoPub{"--no-publish?"}
     NoPub -- yes --> Done([Done: zip only])
     NoPub -- no --> Remote{git remote?}
-    Remote -- no --> Ask["Ask, then gh repo create<br>take-it-easy --public --push"]
+    Remote -- no --> Ask["Ask, then gh repo create<br>TakeItEasy --public --push"]
     Remote -- yes --> Push[git push]
     Ask --> Tag
     Push --> Tag[Tag v1.1 and push it]

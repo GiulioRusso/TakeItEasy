@@ -11,7 +11,7 @@
 #   scripts/release.sh 1.1 --no-publish only build the zip (steps 1-3)
 #
 # Environment (optional):
-#   REPO_NAME    GitHub repo to create if missing (default: take-it-easy)
+#   REPO_NAME    GitHub repo to create if missing (default: TakeItEasy)
 #   BACKUP_DIR   where the certificate backup goes (default: ~/TakeItEasy-signing, outside repo and iCloud)
 #   P12_PASSWORD password for the certificate backup (default: generated and saved in BACKUP_DIR)
 set -euo pipefail
@@ -22,7 +22,7 @@ PUBLISH=true
 TAG="v$VERSION"
 IDENTITY="TakeItEasy Self-Signed"
 KEYCHAIN=~/Library/Keychains/login.keychain-db
-REPO_NAME=${REPO_NAME:-take-it-easy}
+REPO_NAME=${REPO_NAME:-TakeItEasy}
 BACKUP_DIR=${BACKUP_DIR:-~/TakeItEasy-signing}
 cd "$(dirname "$0")/.."
 
