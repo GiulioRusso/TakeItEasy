@@ -44,7 +44,7 @@ final class WindowBubble {
         place()
         if takesKeyboard { panel.makeKey() }
         for window in shown where window.image == nil {
-            let image = await WindowCatalog.thumbnail(window.scWindow, maxWidth: 320)
+            let image = await WindowCatalog.thumbnail(window.scWindow, maxWidth: 180)
             guard token == generation else { return }
             if let image {
                 cache[window.id] = image
@@ -63,7 +63,7 @@ final class WindowBubble {
     func hide() {
         generation += 1
         panel.orderOut(nil)
-        model.filter = ""
+        model.clear() // the model would otherwise keep the last thumbnails alive
     }
 
     /// Clears cached thumbnails (call when a session ends, so the next one is fresh).
@@ -107,6 +107,11 @@ final class BubbleModel {
         self.appName = appName
         self.windows = windows
         self.edge = edge
+    }
+
+    func clear() {
+        windows = []
+        filter = ""
     }
 
     func setImage(_ image: CGImage, for id: CGWindowID) {

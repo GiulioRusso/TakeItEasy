@@ -51,14 +51,18 @@ final class ResourceModel {
     private var sampling = false
     private(set) var ejecting: Set<URL> = []
     private(set) var ejectError: String?
-    var showApps = false
-    var showMemoryApps = false
-    var showDetails = false
+    // Opening a section measures right away what it shows.
+    var showApps = false { didSet { refresh() } }
+    var showMemoryApps = false { didSet { refresh() } }
+    var showDetails = false { didSet { refresh() } }
+    /// The view on screen folds its details away (main panel).
+    private var compact = false
     /// Views currently showing the stats; the first one resets the rate baselines.
     private var viewers = 0
 
     /// Samples every second for as long as the calling view's `.task` lives.
-    func sampleWhileVisible() async {
+    func sampleWhileVisible(compact: Bool) async {
+        self.compact = compact
         viewers += 1
         defer { viewers -= 1 }
         if viewers == 1 { reset() }
@@ -78,11 +82,14 @@ final class ResourceModel {
         guard !sampling else { return }
         sampling = true
         let sampler = sampler
-        let apps = Dictionary(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
-            .map { ($0.processIdentifier, $0.localizedName ?? "") }, uniquingKeysWith: { a, _ in a })
+        let details = !compact || showDetails
+        let apps = details && (showApps || showMemoryApps)
+            ? Dictionary(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
+                .map { ($0.processIdentifier, $0.localizedName ?? "") }, uniquingKeysWith: { a, _ in a })
+            : nil
         Task {
             // IORegistry walks, the process list and the volume list take a few ms: keep them off the main thread.
-            let next = await Task.detached(priority: .utility) { sampler.sample(apps: apps) }.value
+            let next = await Task.detached(priority: .utility) { sampler.sample(details: details, apps: apps) }.value
             snapshot = next
             sampling = false
         }
@@ -124,7 +131,7 @@ private struct ResourceView: View {
                 details(s)
             }
         }
-        .task { await model.sampleWhileVisible() }
+        .task { await model.sampleWhileVisible(compact: compact) }
     }
 
     /// Everything below the CPU and memory bars (folded away in the main panel).
@@ -141,7 +148,7 @@ private struct ResourceView: View {
         }
         appList(String(localized: "Uso CPU per app"), expanded: Binding(get: { model.showApps }, set: { model.showApps = $0 }),
                 rows: s.apps,
-                empty: s.cpu == nil ? String(localized: "Misuro…") : String(localized: "Nessuna app sta usando la CPU.")) {
+                empty: !s.appsMeasured ? String(localized: "Misuro…") : String(localized: "Nessuna app sta usando la CPU.")) {
             (String(format: "%.1f%%", $0.cpu), $0.cpu > 80)
         }
         appList(String(localized: "Uso memoria per app"),

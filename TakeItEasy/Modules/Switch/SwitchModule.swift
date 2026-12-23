@@ -85,7 +85,7 @@ final class SwitchModule: TIEModule {
             present()
             for entry in model.entries {
                 guard model.active else { return }
-                if let image = await WindowCatalog.thumbnail(entry.window.scWindow, maxWidth: 260) { model.setImage(image, for: entry.id) }
+                if let image = await WindowCatalog.thumbnail(entry.window.scWindow, maxWidth: 220) { model.setImage(image, for: entry.id) }
             }
         }
     }

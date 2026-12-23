@@ -1,7 +1,6 @@
 import AppKit
 import KeyboardShortcuts
 import SwiftUI
-import Vision
 
 extension KeyboardShortcuts.Name {
     static let grab = Self("grab", default: .init(.two, modifiers: [.control, .shift]))
@@ -118,7 +117,7 @@ final class GrabModule: TIEModule {
         let keepLineBreaks = defaults.object(forKey: Keys.keepLineBreaks) as? Bool ?? true
         let dehyphenate = defaults.object(forKey: Keys.dehyphenate) as? Bool ?? true
         Task {
-            let result = await Self.analyze(image)
+            let result = await GrabRecognizer.recognize(image)
             if let code = result.barcode {
                 Self.copy(code)
                 if openLink, let url = URL(string: code), url.scheme != nil {
@@ -148,21 +147,6 @@ final class GrabModule: TIEModule {
     private static func showCaptureError(_ error: Error) {
         Toast.show(String(localized: "Cattura non riuscita: \(error.localizedDescription)"),
                    symbol: "exclamationmark.triangle.fill", duration: .seconds(3))
-    }
-
-    /// Runs Vision text + barcode recognition off the main thread.
-    private nonisolated static func analyze(_ image: CGImage) async -> (lines: [String], barcode: String?) {
-        await Task.detached(priority: .userInitiated) {
-            let text = VNRecognizeTextRequest()
-            text.recognitionLevel = .accurate
-            text.usesLanguageCorrection = true
-            text.automaticallyDetectsLanguage = true
-            let barcodes = VNDetectBarcodesRequest()
-            try? VNImageRequestHandler(cgImage: image).perform([text, barcodes])
-            let lines = (text.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-            let barcode = (barcodes.results ?? []).lazy.compactMap(\.payloadStringValue).first
-            return (lines, barcode)
-        }.value
     }
 }
 

@@ -1,6 +1,13 @@
 import SwiftUI
 
 @main
+enum Main {
+    static func main() {
+        GrabRecognizer.runIfHelper() // doesn't return when launched as the OCR helper
+        TakeItEasyApp.main()
+    }
+}
+
 struct TakeItEasyApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 

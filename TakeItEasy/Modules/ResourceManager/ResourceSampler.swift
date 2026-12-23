@@ -39,6 +39,8 @@ nonisolated struct ResourceSnapshot: Sendable {
     var cpu: Double?
     /// Top apps by CPU and by memory (same rows, different order and cut).
     var apps: [AppUsage] = []
+    /// False until per-app CPU has the two readings it needs.
+    var appsMeasured = false
     var memoryApps: [AppUsage] = []
     var cores: [Double] = []
     var memoryUsed: UInt64 = 0
@@ -64,12 +66,22 @@ nonisolated final class ResourceSampler: @unchecked Sendable {
         return (UInt64(info.numer), UInt64(info.denom))
     }()
 
-    /// `apps`: regular apps (pid → name), gathered on the main thread by the caller.
-    func sample(apps: [pid_t: String] = [:]) -> ResourceSnapshot {
+    /// Measures only what's on screen. `details`: everything besides total CPU and memory.
+    /// `apps`: regular apps (pid → name), gathered on the main thread by the caller; nil skips the per-app lists.
+    func sample(details: Bool, apps: [pid_t: String]?) -> ResourceSnapshot {
         var s = ResourceSnapshot()
         (s.cpu, s.cores) = cpu()
-        (s.apps, s.memoryApps) = appUsage(apps)
         s.memoryUsed = memoryUsed()
+        if let apps {
+            s.appsMeasured = lastProcessCPU != nil
+            (s.apps, s.memoryApps) = appUsage(apps)
+        } else {
+            lastProcessCPU = nil // rates restart from a fresh baseline
+        }
+        guard details else {
+            lastNet = nil
+            return s
+        }
         s.gpu = gpu()
         s.power = power()
         (s.download, s.upload) = network()
@@ -171,7 +183,7 @@ nonisolated final class ResourceSampler: @unchecked Sendable {
         var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
         guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
         let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-        return URL(fileURLWithPath: path).lastPathComponent
+        return path.split(separator: "/").last.map(String.init) // URL(fileURLWithPath:) would stat every file
     }
 
     /// Every process with its parent and short name, in one sysctl call.

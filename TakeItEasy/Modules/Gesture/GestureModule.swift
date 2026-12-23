@@ -10,7 +10,8 @@ final class GestureModule: TIEModule {
     let symbol = "hand.draw"
     let requiredPermissions: [TIEPermission] = [.accessibility]
 
-    private lazy var tap = EventTap(events: [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel],
+    // No .scrollWheel: it would wake the app ~120 times a second while scrolling. Scrolls are counted instead.
+    private lazy var tap = EventTap(events: [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown],
                                     listenOnly: true) { [weak self] in
         self?.handle($0)
         return false // never swallow: the modifier must keep working normally
@@ -33,7 +34,7 @@ final class GestureModule: TIEModule {
     func settingsView() -> AnyView { AnyView(GestureSettingsView()) }
 
     private func handle(_ event: TapEvent) {
-        guard let key = detector.feed(event, at: Date()),
+        guard let key = detector.feed(event, at: Date(), scrolls: CGEventSource.counterForEventType(.combinedSessionState, eventType: .scrollWheel)),
               let action = GestureMapping.saved.first(where: { $0.key == key })?.action else { return }
         action.run()
     }
@@ -42,10 +43,10 @@ final class GestureModule: TIEModule {
 /// Recognizes a lone modifier tap: down and up within `maxDuration`, with nothing else in between.
 nonisolated struct TapDetector {
     static let maxDuration: TimeInterval = 0.35
-    private var pressed: (key: GestureKey, time: Date)?
+    private var pressed: (key: GestureKey, time: Date, scrolls: UInt32)?
 
-    /// Returns the tapped key when `event` completes a tap.
-    mutating func feed(_ event: TapEvent, at now: Date) -> GestureKey? {
+    /// Returns the tapped key when `event` completes a tap. `scrolls`: the system's scroll event counter.
+    mutating func feed(_ event: TapEvent, at now: Date, scrolls: UInt32 = 0) -> GestureKey? {
         guard event.type == .flagsChanged, let key = GestureKey(rawValue: event.keyCode) else {
             pressed = nil // any key, click or scroll in between: it's a shortcut, not a tap
             return nil
@@ -53,11 +54,11 @@ nonisolated struct TapDetector {
         if event.flags.contains(key.flag) {
             // Only a lone modifier counts: ⌘ while ⇧ is held is a shortcut in progress.
             let others = event.flags.intersection(GestureKey.allFlags).subtracting(key.flag)
-            pressed = others.isEmpty ? (key, now) : nil
+            pressed = others.isEmpty ? (key, now, scrolls) : nil
             return nil
         }
         defer { pressed = nil }
-        guard let pressed, pressed.key == key, now.timeIntervalSince(pressed.time) < Self.maxDuration else { return nil }
+        guard let pressed, pressed.key == key, pressed.scrolls == scrolls, now.timeIntervalSince(pressed.time) < Self.maxDuration else { return nil }
         return key
     }
 
@@ -74,6 +75,9 @@ nonisolated struct TapDetector {
         _ = d.feed(flags(55, .maskCommand), at: t0)
         _ = d.feed(keyC, at: t0 + 0.05)
         assert(d.feed(flags(55, []), at: t0 + 0.1) == nil)
+        // Scrolled in between → not a tap.
+        _ = d.feed(flags(54, .maskCommand), at: t0, scrolls: 1)
+        assert(d.feed(flags(54, []), at: t0 + 0.1, scrolls: 2) == nil)
         // Held too long → not a tap.
         _ = d.feed(flags(54, .maskCommand), at: t0)
         assert(d.feed(flags(54, []), at: t0 + 1) == nil)
