@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="take-it-easy icon">
+  <img src="docs/icon.png" width="128" alt="TakeItEasy icon">
 </p>
 
-<h1 align="center">take-it-easy</h1>
+<h1 align="center">TakeItEasy</h1>
 
 <p align="center">
   <b>A macOS menu bar multitool that takes the tedious, mechanical bits out of your day.</b><br>
@@ -17,7 +17,7 @@
 
 ## What it is
 
-take-it-easy lives behind a single icon in the menu bar. Click it and you get a Control Center–style panel:
+TakeItEasy lives behind a single icon in the menu bar. Click it and you get a Control Center–style panel:
 quick controls for the tools you use (volume, microphone, CPU, clipboard, keep-awake) on top, and a grid of
 tiles to switch each tool on or off below. Every tool is an independent **module**: turn on only what you need,
 and macOS permissions are requested only when a module that needs them is switched on, never at launch.
