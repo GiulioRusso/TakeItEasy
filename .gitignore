@@ -4,3 +4,7 @@ xcuserdata/
 # Code signing key: never commit
 *.p12
 *.pem
+
+# Local notes for AI assistants
+CLAUDE.md
+PLAN.md

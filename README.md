@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A macOS menu bar multitool that takes the tedious, mechanical bits out of your day.</b><br>
-  OCR anything on screen · clipboard history · one-flick file actions · per-app volume · window previews · system monitor
+  OCR anything on screen · clipboard history · one-flick file actions · per-app volume · window previews · window snapping · system monitor
 </p>
 
 <p align="center">
@@ -45,6 +45,21 @@ Everything runs locally. The app collects nothing. Its only network use is Devic
 | ☕ | **Stay Up** | Keeps your Mac awake for 15 min, 1–5 h or indefinitely, optionally letting the display sleep. |
 | ✨ | **Clean** | Locks the keyboard for a while so you can wipe it. |
 
+### Snap shortcuts
+
+Same as Rectangle's recommended set, all with ⌃⌥, changeable in Settings. Quit Rectangle if you use both.
+
+| Layout | Keys |
+|---|---|
+| Halves | ← → ↑ ↓ |
+| Quarters | U I J K |
+| Thirds | D F G |
+| Two thirds: first, center, last | E R T |
+| Maximize · center · restore | ↩ · C · ⌫ |
+| Smaller · larger | - · = |
+| Maximize height | ⇧↑ |
+| Previous · next display | ⌘← · ⌘→ |
+
 ## Screenshots
 
 <table>
@@ -74,7 +89,7 @@ Everything runs locally. The app collects nothing. Its only network use is Devic
    xattr -dr com.apple.quarantine /Applications/TakeItEasy.app
    ```
 4. Click the 🔧 icon in the menu bar and tap the tiles of the modules you want.
-5. Optional: **Settings › Generali › Avvia al login** to start it at login.
+5. Optional: **Settings › General › Launch at login** to start it at login.
 
 ```mermaid
 flowchart LR
@@ -144,6 +159,7 @@ flowchart TB
         Wheel
         Mixer
         Glance
+        Snap
         Resource[Resource Manager]
         Gesture
         StayUp[Stay Up]
@@ -160,8 +176,6 @@ flowchart TB
 - Panels are non-activating `NSPanel`s, so they never steal focus from the app you're working in.
 - Private APIs (DisplayServices, IOAVService for DDC, CoreBrightness) are loaded with `dlopen` and degrade
   gracefully when missing.
-
-See [`PLAN.md`](PLAN.md) for the full design, per-module flows and roadmap.
 
 ---
 
@@ -243,7 +257,8 @@ it runs (~15 s).
 - Xcode 16+, Swift 6 (strict concurrency, main-actor default isolation). Open `TakeItEasy.xcodeproj` and run.
 - CLI build: `xcodebuild -project TakeItEasy.xcodeproj -scheme TakeItEasy -configuration Debug build`
 - Only dependency: [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts).
-- Project rules for contributors and AI assistants: [`CLAUDE.md`](CLAUDE.md).
+- Each module lives in its own folder, UI strings are written in Italian and translated in `Localizable.xcstrings`,
+  and no telemetry or network use is added (Devices, local network only, is the exception).
 - Debug builds are a separate app, **TakeItEasy Dev** (`russogiulio.TakeItEasy.dev`), so they never share
   or clash with the permissions of the released app installed in Applications.
 - Permissions of the dev build can be invalidated after a rebuild:
