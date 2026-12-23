@@ -255,6 +255,7 @@ Slider "Tastiera" nella sezione Display tramite `KeyboardBrightnessClient` (Core
 - [x] Dispositivi in Resource Manager (dispositivi sulla rete Wi-Fi).
 - [x] Gesture: precedenza all'app, app escluse.
 - [x] Lingue: it, en, es, fr, de.
+- [x] Snap: disposizione finestre (scorciatoie di Rectangle e pulsanti nel pannello).
 
 ### Fase 7 — Menu unico e nuovi moduli
 - [x] Pannello principale con controlli rapidi e riquadri; impostazioni con barra laterale; icone proprie opzionali.

@@ -19,7 +19,7 @@ struct TakeItEasyApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let registry = ModuleRegistry(modules: [
-        GrabModule(), ClipboardModule(), WheelModule(), MixerModule(), GlanceModule(),
+        GrabModule(), ClipboardModule(), WheelModule(), MixerModule(), GlanceModule(), SnapModule(),
         ResourceManagerModule(), GestureModule(), StayUpModule(), CleanModule(),
     ])
     private var settings: SettingsWindow?

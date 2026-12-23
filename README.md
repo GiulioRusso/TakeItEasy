@@ -39,6 +39,7 @@ Everything runs locally. The app collects nothing. Its only network use is Devic
 | 🎡 | **Wheel** | Select files in Finder, press the trigger, flick toward an action: images → PDF, convert, compress, resize, rotate, strip metadata, merge/split PDFs, video → MP4/GIF, zip, rename, open in Terminal… Output always goes *next to* the originals. |
 | 🎚️ | **Mixer** | Per-app volume, output device, microphone mute with push-to-talk, brightness for built-in and external (DDC) displays and the keyboard backlight. |
 | 👀 | **Glance** | Window previews when hovering the Dock and inside the system ⌘Tab (↑ to pick a window), plus ⌥` to cycle the windows of the current app. |
+| 🪟 | **Snap** | Arrange the focused window in halves, thirds or quarters, maximize, center, move between displays. Rectangle-style shortcuts and panel buttons. |
 | 📈 | **Resource Manager** | CPU (total, per app), memory (total and per app), GPU, power draw, network, Devices (devices on your Wi-Fi), Bluetooth device batteries, external disks with eject. |
 | ✋ | **Gesture** | Tap a modifier on its own to trigger a trackpad gesture, e.g. right ⌘ → Show Desktop. |
 | ☕ | **Stay Up** | Keeps your Mac awake for 15 min, 1–5 h or indefinitely, optionally letting the display sleep. |
@@ -95,7 +96,7 @@ Each permission is requested only when you switch on a module that needs it.
 
 | Permission | Used by | Why |
 |---|---|---|
-| Accessibility | Wheel, Glance, Gesture, Clipboard, Clean | read/press keys, raise windows, paste |
+| Accessibility | Wheel, Glance, Snap, Gesture, Clipboard, Clean | read/press keys, raise windows, paste |
 | Screen Recording | Grab, Glance | OCR area capture and window thumbnails |
 | Automation (Finder) | Wheel | read the Finder selection |
 | System Audio Recording | Mixer | per-app volume via Core Audio process taps |
