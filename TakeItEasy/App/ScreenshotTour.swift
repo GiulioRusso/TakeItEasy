@@ -36,7 +36,7 @@ enum ScreenshotTour {
         ]
         clipboard.startDemo()
         registry.startForScreenshots(clipboard, start: false)
-        for id in ["mixer", "resources", "stayup", "clean", "grab", "wheel", "glance"] {
+        for id in ["mixer", "resources", "stayup", "clean", "grab", "wheel", "glance", "snap"] {
             guard let m = registry.modules.first(where: { $0.id == id }) else { continue }
             // Grab, Wheel, Glance only light up their tile (they'd need permissions and do nothing visible here).
             registry.startForScreenshots(m, start: ["mixer", "resources", "stayup", "clean"].contains(id))
