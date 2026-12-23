@@ -16,13 +16,18 @@ final class TransientPanel {
     func show(offset: CGVector = .zero) {
         panel.showAtCursor(offset: offset)
         panel.makeKey()
+        // The click on the icon that opened us must not count as "outside": it would close the panel on
+        // mouse down, and the icon's action (mouse up) would open it again instead of closing it.
+        let icon = StatusItem.clickedFrame?.insetBy(dx: 0, dy: -1) // the top screen edge is inside
         let local = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .scrollWheel]) { [weak self] event in
             guard let self else { return event }
             if event.type == .keyDown, event.keyCode == 53 { self.close(); return nil } // Esc
             return self.onEvent?(event) == true ? nil : event
         }
         let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            MainActor.assumeIsolated {
+                if icon?.contains(NSEvent.mouseLocation) != true { self?.close() }
+            }
         }
         monitors = [local, global].compactMap { $0 }
     }

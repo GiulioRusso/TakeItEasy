@@ -12,7 +12,7 @@ final class MainPanel {
     init(registry: ModuleRegistry, settings: SettingsWindow) {
         self.registry = registry
         self.settings = settings
-        item = StatusItem(symbol: "wrench.and.screwdriver", accessibilityName: "take-it-easy") { [weak self] in self?.toggle() }
+        item = StatusItem(symbol: "wrench.and.screwdriver", accessibilityName: "TakeItEasy") { [weak self] in self?.toggle() }
     }
 
     func toggle() {
@@ -41,7 +41,7 @@ private struct MainPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(verbatim: "take-it-easy").font(.headline)
+                Text(verbatim: "TakeItEasy").font(.headline)
                 Spacer()
                 Button { openSettings(nil) } label: { Image(systemName: "gearshape") }
                     .help(String(localized: "Impostazioni"))

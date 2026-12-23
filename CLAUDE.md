@@ -1,6 +1,6 @@
 # CLAUDE.md — take-it-easy
 
-App macOS da menu bar, modulare. Leggi `PLAN.md` prima di ogni task: architettura, moduli (Grab, Wheel, Mixer, Glance, Switch, Resource Manager, Gesture, Stay Up, Clipboard, Pulizia) e fasi.
+App macOS da menu bar, modulare. Leggi `PLAN.md` prima di ogni task: architettura, moduli (Grab, Wheel, Mixer, Glance, Resource Manager, Gesture, Stay Up, Clipboard, Pulizia) e fasi.
 
 ## Stack
 - Swift 6, SwiftUI + AppKit, target **macOS 14.2+**.
@@ -23,8 +23,8 @@ App macOS da menu bar, modulare. Leggi `PLAN.md` prima di ogni task: architettur
 - Pannelli/overlay: `NSPanel` non attivanti, posizionati sul cursore tramite `CursorPanel` (eccezioni volute: i fumetti di Glance/⌘Tab ancorati all'icona, lo switcher ⌥` e l'overlay di Pulizia al centro dello schermo); devono funzionare su più display e con Spaces a schermo intero.
 - UI e stato su `@MainActor`; OCR, conversioni, cattura miniature e audio fuori dal main thread. Il callback IOProc audio non deve allocare né bloccare.
 - Mai sovrascrivere i file originali (Wheel): output accanto con suffisso, es. `nome (take-it-easy).pdf`.
-- Niente rete, niente telemetria.
-- Codice e commenti in inglese; testi UI in italiano con `String(localized:)`.
+- Niente telemetria. Niente rete, tranne il elenco Dispositivi di Resource Manager: solo rete locale, solo quando l'utente lo apre.
+- Codice e commenti in inglese; testi UI in italiano con `String(localized:)`, tradotti in `Localizable.xcstrings` (en, es, fr, de).
 
 ## Modo di lavorare
 - Una fase o un sotto-punto alla volta, seguendo `PLAN.md`; spunta le checkbox completate.

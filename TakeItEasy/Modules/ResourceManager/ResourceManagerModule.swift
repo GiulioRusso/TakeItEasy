@@ -16,6 +16,7 @@ final class ResourceManagerModule: TIEModule {
     init() {
         #if DEBUG
         ResourceSampler.selfCheck()
+        LAN.selfCheck()
         #endif
     }
 
@@ -55,6 +56,8 @@ final class ResourceModel {
     var showApps = false { didSet { refresh() } }
     var showMemoryApps = false { didSet { refresh() } }
     var showDetails = false { didSet { refresh() } }
+    let radar = NetworkRadar()
+    var showRadar = false { didSet { if showRadar { radar.scan() } } }
     /// The view on screen folds its details away (main panel).
     private var compact = false
     /// Views currently showing the stats; the first one resets the rate baselines.
@@ -134,18 +137,9 @@ private struct ResourceView: View {
         .task { await model.sampleWhileVisible(compact: compact) }
     }
 
-    /// Everything below the CPU and memory bars (folded away in the main panel).
+    /// Everything else (folded away in the main panel), grouped: performance, network, energy, disks.
     @ViewBuilder private func details(_ s: ResourceSnapshot) -> some View {
-        if !s.cores.isEmpty {
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(s.cores.indices, id: \.self) { i in
-                    Capsule().fill(color(s.cores[i]))
-                        .frame(width: 6, height: max(2, 22 * s.cores[i]))
-                }
-            }
-            .frame(height: 22, alignment: .bottom)
-            .padding(.leading, 26)
-        }
+        row(String(localized: "GPU"), "cpu.fill", fraction: s.gpu, text: percent(s.gpu))
         appList(String(localized: "Uso CPU per app"), expanded: Binding(get: { model.showApps }, set: { model.showApps = $0 }),
                 rows: s.apps,
                 empty: !s.appsMeasured ? String(localized: "Misuro…") : String(localized: "Nessuna app sta usando la CPU.")) {
@@ -156,19 +150,19 @@ private struct ResourceView: View {
                 rows: s.memoryApps, empty: String(localized: "Misuro…")) {
             (bytes(Int64($0.memory)), Double($0.memory) > Double(s.memoryTotal) * 0.25)
         }
-        row(String(localized: "GPU"), "cpu.fill", fraction: s.gpu, text: percent(s.gpu))
-        if let p = s.power {
-            labeled(String(localized: "Potenza"), "bolt") {
-                Text(powerText(p)).monospacedDigit()
-            }
-        }
-        labeled(String(localized: "Rete"), "network") {
+        section("Rete")
+        labeled(String(localized: "Traffico"), "network") {
             Text("↓ \(rate(s.download))   ↑ \(rate(s.upload))").monospacedDigit()
         }
+        RadarView(radar: model.radar, expanded: Binding(get: { model.showRadar }, set: { model.showRadar = $0 }))
 
-        if !s.batteries.isEmpty {
-            Divider()
-            Text("BATTERIE").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        if s.power != nil || !s.batteries.isEmpty {
+            section("Energia")
+            if let p = s.power {
+                labeled(String(localized: "Potenza"), "bolt") {
+                    Text(powerText(p)).monospacedDigit()
+                }
+            }
             ForEach(s.batteries) { device in
                 HStack(spacing: 8) {
                     Image(systemName: device.symbol).frame(width: 18)
@@ -179,11 +173,8 @@ private struct ResourceView: View {
                 }
             }
         }
-        Divider()
-        Text("DISCHI ESTERNI").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-        if s.disks.isEmpty {
-            Text("Nessun disco esterno collegato.").font(.caption).foregroundStyle(.secondary)
-        }
+
+        if !s.disks.isEmpty { section("Dischi esterni") }
         ForEach(s.disks) { disk in
             HStack(spacing: 8) {
                 Image(systemName: "externaldrive").frame(width: 18)
@@ -203,6 +194,14 @@ private struct ResourceView: View {
         }
         if let error = model.ejectError {
             Text(error).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Divider and small caps title that open a group.
+    private func section(_ title: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            Text(title).textCase(.uppercase).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
         }
     }
 

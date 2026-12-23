@@ -3,13 +3,19 @@ import SwiftUI
 
 /// A module's own icon in the menu bar. Removed on `remove()` (call it from the module's `stop()`).
 final class StatusItem {
+    /// Screen frame of the icon being clicked, only while its action runs.
+    private(set) static var clickedFrame: CGRect?
     private var item: NSStatusItem?
     private let target: Target
 
     /// `tint`: colored icon (e.g. a red muted mic) instead of the usual template one.
     init(symbol: String, accessibilityName: String, tint: NSColor? = nil, action: @escaping () -> Void) {
-        target = Target(action)
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        target = Target { [weak item] in
+            Self.clickedFrame = item?.button?.window?.frame
+            defer { Self.clickedFrame = nil }
+            action()
+        }
         var image = NSImage(systemSymbolName: symbol, accessibilityDescription: accessibilityName)
         if let tint {
             image = image?.withSymbolConfiguration(.init(paletteColors: [tint]))

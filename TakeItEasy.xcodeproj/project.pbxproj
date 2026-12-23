@@ -93,6 +93,10 @@
 			knownRegions = (
 				it,
 				Base,
+				en,
+				es,
+				fr,
+				de,
 			);
 			mainGroup = C27CB67630A79661003E3096;
 			minimizedProjectReferenceProxies = 1;
@@ -257,7 +261,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "TakeItEasy-Info.plist";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "take-it-easy legge la selezione del Finder per le azioni della rotella.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "TakeItEasy legge la selezione del Finder per le azioni della rotella.";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;
@@ -289,7 +293,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "TakeItEasy-Info.plist";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "take-it-easy legge la selezione del Finder per le azioni della rotella.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "TakeItEasy legge la selezione del Finder per le azioni della rotella.";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;

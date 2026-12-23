@@ -23,6 +23,13 @@ final class CursorPanel: NSPanel {
     /// Allows keyboard input (e.g. Esc) when explicitly made key; still never activates the app.
     override var canBecomeKey: Bool { true }
 
+    /// Size of the content as it is now. Without the layout pass, `fittingSize` right after a model
+    /// change is still the previous content's: the panel lands off center and then grows sideways.
+    var layoutSize: CGSize {
+        contentView?.layoutSubtreeIfNeeded()
+        return contentView?.fittingSize ?? .zero
+    }
+
     /// Centers the panel on the cursor (plus `offset`), clamped to the visible frame of the cursor's screen.
     func showAtCursor(offset: CGVector = .zero) {
         let mouse = NSEvent.mouseLocation
@@ -31,7 +38,7 @@ final class CursorPanel: NSPanel {
 
     /// Centers the panel on `point` (global, bottom-left origin), clamped to the visible frame of that point's screen.
     func show(centeredAt point: CGPoint) {
-        let size = contentView?.fittingSize ?? .zero
+        let size = layoutSize
         let screen = NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
         var frame = NSRect(x: point.x - size.width / 2, y: point.y - size.height / 2,
                            width: size.width, height: size.height)

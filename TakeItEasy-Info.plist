@@ -3,7 +3,13 @@
 <plist version="1.0">
 <dict>
 	<!-- Keys Xcode can't generate from INFOPLIST_KEY_* build settings; merged with the generated plist. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>TakeItEasy cerca i dispositivi sulla tua rete Wi-Fi, solo quando apri Dispositivi.</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>take-it-easy regola il volume delle singole app.</string>
+	<string>TakeItEasy regola il volume delle singole app.</string>
 </dict>
 </plist>

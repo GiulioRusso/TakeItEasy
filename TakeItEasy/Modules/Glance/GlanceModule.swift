@@ -1,120 +1,86 @@
-import AppKit
 import SwiftUI
 
-/// Hovering a Dock icon opens a bubble above it (never over the Dock) with the app's window thumbnails.
+/// Window previews, three ways, each with its own switch:
+/// hovering a Dock icon, inside the system ⌘Tab, and ⌥` between the windows of the front app.
 final class GlanceModule: TIEModule {
     let id = "glance"
     let name = String(localized: "Glance")
-    let summary = String(localized: "Anteprime delle finestre sopra le icone del Dock.")
+    let summary = String(localized: "Anteprime delle finestre nel Dock, nel ⌘Tab e con ⌥`.")
     let symbol = "macwindow.on.rectangle"
     let requiredPermissions: [TIEPermission] = [.accessibility, .screenRecording]
 
-    private let dock = DockWatcher()
-    private let bubble = WindowBubble()
-    private var running = false
-    private var showTask: Task<Void, Never>?
-    private var hideTimer: Timer?
-    private var keyMonitor: Any?
-    /// Bundle ID shown (or about to be shown).
-    private var current: String?
+    static let dockKey = "glance.dock", commandTabKey = "glance.commandTab", switcherKey = "glance.switcher"
 
-    private static let hoverDelay: Duration = .milliseconds(300)
+    private let dock = DockPreview()
+    private let commandTab = CommandTabPreview()
+    private let switcher = WindowSwitcher()
+    private lazy var tap = EventTap(events: [.keyDown, .flagsChanged]) { [weak self] in self?.handle($0) ?? false }
+    private var running = false
+
+    init() { Self.migrateSwitch() }
 
     func start() throws {
-        guard !running else { return }
         running = true
-        bubble.model.onRaise = { [weak self] window in
-            WindowCatalog.raise(window)
-            self?.hide()
-        }
-        bubble.model.onClose = { [weak self] window in
-            guard WindowCatalog.close(window) else { return }
-            self?.bubble.remove(window.id)
-        }
-        dock.onChange = { [weak self] bundleID in self?.hoverChanged(bundleID) }
-        dock.start()
+        try apply()
     }
 
     func stop() {
-        guard running else { return }
         running = false
-        dock.stop()
-        hide()
+        try? apply()
     }
 
     func settingsView() -> AnyView {
-        AnyView(Text("Passa sopra un'icona del Dock: clic su una miniatura per portarla in primo piano, clic centrale per chiuderla, digita per filtrare.")
-            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true))
+        AnyView(GlanceSettingsView { [weak self] in try? self?.apply() })
     }
 
-    // MARK: - Hover
+    private static func isOn(_ key: String) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 
-    private func hoverChanged(_ bundleID: String?) {
-        guard let bundleID else { return } // leaving the Dock is handled by the hide timer
-        guard bundleID != current || !bubble.isVisible else { return }
-        current = bundleID
-        showTask?.cancel()
-        showTask = Task {
-            try? await Task.sleep(for: Self.hoverDelay)
-            guard !Task.isCancelled, dock.hoveredBundleID == bundleID,
-                  let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
-                  let iconFrame = dock.hoveredFrame else { return }
-            // AX frames are top-left origin: convert the icon's corners to AppKit.
-            let bottomLeft = AX.appKitPoint(CGPoint(x: iconFrame.minX, y: iconFrame.maxY))
-            let anchor = CGRect(origin: bottomLeft, size: iconFrame.size)
-            startWatching() // hides if the cursor leaves before the bubble appears, too
-            await bubble.show(app, anchor: anchor, edge: Self.dockEdge, otherSpaces: true, takesKeyboard: true) // typing filters by title
-        }
+    /// Starts and stops the three parts to match the module's state and the user's switches.
+    private func apply() throws {
+        if running, Self.isOn(Self.dockKey) { dock.start() } else { dock.stop() }
+        let commandTabOn = running && Self.isOn(Self.commandTabKey)
+        let switcherOn = running && Self.isOn(Self.switcherKey)
+        if commandTabOn { commandTab.start() } else { commandTab.stop() }
+        if !switcherOn { switcher.cancel() }
+        if commandTabOn || switcherOn { try tap.start() } else { tap.stop() }
     }
 
-    private func hide() {
-        showTask?.cancel()
-        hideTimer?.invalidate()
-        hideTimer = nil
-        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
-        keyMonitor = nil
-        bubble.hide()
-        bubble.flush()
-        current = nil
+    private func handle(_ event: TapEvent) -> Bool {
+        // Only the arrows used inside the ⌘Tab bubble are swallowed: the system switcher keeps working.
+        if Self.isOn(Self.commandTabKey), commandTab.observe(event) { return true }
+        return Self.isOn(Self.switcherKey) && switcher.handle(event)
     }
 
-    /// Hide once the cursor is neither on a Dock app icon nor over the bubble; route typing to the filter.
-    private func startWatching() {
-        hideTimer?.invalidate()
-        hideTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                let overBubble = self.bubble.panel.frame.insetBy(dx: -10, dy: -10).contains(NSEvent.mouseLocation)
-                if !overBubble, self.dock.hoveredBundleID == nil { self.hide() }
-            }
+    /// Switch used to be a module of its own: keep whatever the user had turned on. Runs once.
+    private static func migrateSwitch() {
+        let defaults = UserDefaults.standard
+        var enabled = defaults.stringArray(forKey: "enabledModules") ?? []
+        guard enabled.contains("switch") else { return }
+        if !enabled.contains("glance") {
+            enabled.append("glance")
+            defaults.set(false, forKey: dockKey)
         }
-        if keyMonitor == nil {
-            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self, self.bubble.isVisible else { return event }
-                return self.handleKey(event) ? nil : event
-            }
-        }
+        enabled.removeAll { $0 == "switch" }
+        defaults.set(enabled, forKey: "enabledModules")
+    }
+}
+
+private struct GlanceSettingsView: View {
+    let apply: () -> Void
+    @AppStorage(GlanceModule.dockKey) private var dock = true
+    @AppStorage(GlanceModule.commandTabKey) private var commandTab = true
+    @AppStorage(GlanceModule.switcherKey) private var switcher = true
+
+    var body: some View {
+        Toggle("Anteprime nel Dock", isOn: $dock).onChange(of: dock) { apply() }
+        hint("Passa sopra un'icona del Dock: clic su una miniatura per portarla in primo piano, clic centrale per chiuderla, digita per filtrare.")
+        Toggle("Anteprime nel ⌘Tab", isOn: $commandTab).onChange(of: commandTab) { apply() }
+        hint("Tieni premuto ⌘ come sempre: ↑ per entrare nelle finestre, ← → per scorrerle, rilascia ⌘ per aprire.")
+        Toggle("Finestre della stessa app con ⌥`", isOn: $switcher).onChange(of: switcher) { apply() }
+        hint("Tieni premuto ⌥ e premi ` per scorrere le finestre dell'app in primo piano; rilascia ⌥ per scegliere.")
     }
 
-    private func handleKey(_ event: NSEvent) -> Bool {
-        let model = bubble.model
-        switch event.keyCode {
-        case 53: hide() // Esc
-        case 51: if !model.filter.isEmpty { model.filter.removeLast() } // Delete
-        case 36: if let first = model.visible.first { model.onRaise?(first) } // Return
-        default:
-            guard let chars = event.charactersIgnoringModifiers, !chars.isEmpty,
-                  event.modifierFlags.intersection([.command, .control]).isEmpty else { return false }
-            model.filter += chars
-        }
-        return true
-    }
-
-    private static var dockEdge: BubbleEdge {
-        switch UserDefaults(suiteName: "com.apple.dock")?.string(forKey: "orientation") {
-        case "left": .left
-        case "right": .right
-        default: .bottom
-        }
+    private func hint(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }

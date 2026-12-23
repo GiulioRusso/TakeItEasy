@@ -15,7 +15,7 @@ final class SettingsWindow {
         if window == nil {
             let root = SettingsView(selection: selection).environment(registry)
             let window = NSWindow(contentViewController: NSHostingController(rootView: root))
-            window.title = String(localized: "Impostazioni take-it-easy")
+            window.title = String(localized: "Impostazioni TakeItEasy")
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             window.setContentSize(NSSize(width: 720, height: 520))
             window.isReleasedWhenClosed = false

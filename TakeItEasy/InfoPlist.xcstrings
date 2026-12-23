@@ -1,0 +1,111 @@
+{
+  "sourceLanguage": "it",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy liest die Finder-Auswahl für die Radaktionen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy reads the Finder selection for the wheel actions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy lee la selección del Finder para las acciones de la rueda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy lit la sélection du Finder pour les actions de la roue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy legge la selezione del Finder per le azioni della rotella."
+          }
+        }
+      }
+    },
+    "NSAudioCaptureUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy regelt die Lautstärke einzelner Apps."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy adjusts the volume of individual apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy ajusta el volumen de cada app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy règle le volume de chaque app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy regola il volume delle singole app."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy sucht nur beim Öffnen von „Geräte“ nach Geräten in deinem WLAN."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy looks for devices on your Wi-Fi network, only when you open Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy busca dispositivos en tu red Wi-Fi, solo cuando abres Dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy recherche les appareils sur votre réseau Wi-Fi, uniquement à l’ouverture d’Appareils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TakeItEasy cerca i dispositivi sulla tua rete Wi-Fi, solo quando apri Dispositivi."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

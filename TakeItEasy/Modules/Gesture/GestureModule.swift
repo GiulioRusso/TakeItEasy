@@ -17,6 +17,11 @@ final class GestureModule: TIEModule {
         return false // never swallow: the modifier must keep working normally
     }
     private var detector = TapDetector()
+    private var pending: Task<Void, Never>?
+    /// The app gets the keys first: anything that follows a tap this soon (second tap, shortcut, click)
+    /// belongs to the app, and the gesture is dropped.
+    private static let grace: Duration = .milliseconds(300)
+    static let excludedKey = "gesture.excludedApps"
 
     init() {
         #if DEBUG
@@ -28,15 +33,24 @@ final class GestureModule: TIEModule {
 
     func stop() {
         tap.stop()
+        pending?.cancel()
         detector = TapDetector()
     }
 
     func settingsView() -> AnyView { AnyView(GestureSettingsView()) }
 
     private func handle(_ event: TapEvent) {
+        pending?.cancel()
         guard let key = detector.feed(event, at: Date(), scrolls: CGEventSource.counterForEventType(.combinedSessionState, eventType: .scrollWheel)),
               let action = GestureMapping.saved.first(where: { $0.key == key })?.action else { return }
-        action.run()
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        guard !(UserDefaults.standard.stringArray(forKey: Self.excludedKey) ?? []).contains(front ?? "") else { return }
+        pending = Task {
+            try? await Task.sleep(for: Self.grace)
+            // The app reacting by opening or activating something else also wins.
+            guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front else { return }
+            action.run()
+        }
     }
 }
 
@@ -195,7 +209,19 @@ nonisolated struct GestureMapping: Codable, Hashable, Identifiable, Sendable {
 }
 
 private struct GestureSettingsView: View {
+    private var openApps: [NSRunningApplication] {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && !excluded.contains($0.bundleIdentifier ?? "") }
+            .sorted { ($0.localizedName ?? "") < ($1.localizedName ?? "") }
+    }
+
+    private func appName(_ id: String) -> String {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+            .map { FileManager.default.displayName(atPath: $0.path) } ?? id
+    }
+
     @State private var mappings = GestureMapping.saved
+    @State private var excluded = UserDefaults.standard.stringArray(forKey: GestureModule.excludedKey) ?? []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -229,7 +255,25 @@ private struct GestureSettingsView: View {
             }
             Text("Tocca il tasto da solo e rilascialo subito: le scorciatoie normali (es. ⌘C) non lo attivano.")
                 .font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Text("La precedenza è dell'app: se subito dopo il tocco premi un tasto o fai clic, il gesto è ignorato. Nelle app escluse il gesto non scatta mai.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            ForEach(excluded, id: \.self) { id in
+                HStack {
+                    Text(verbatim: appName(id))
+                    Spacer()
+                    Button(role: .destructive) { excluded.removeAll { $0 == id } } label: { Image(systemName: "trash") }
+                        .buttonStyle(.borderless)
+                }
+            }
+            Menu("Escludi un'app") {
+                ForEach(openApps, id: \.bundleIdentifier) { app in
+                    Button(app.localizedName ?? "") { excluded.append(app.bundleIdentifier ?? "") }
+                }
+            }
+            .fixedSize()
         }
         .onChange(of: mappings) { _, new in GestureMapping.saved = new }
+        .onChange(of: excluded) { _, new in UserDefaults.standard.set(new, forKey: GestureModule.excludedKey) }
     }
 }

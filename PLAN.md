@@ -155,7 +155,7 @@ AUDIO — uscita: AirPods Pro ▾
 **API**: CGEventTap (tasti, senza bloccare ⌘Tab), AX, ScreenCaptureKit. **Permessi**: Accessibilità + Registrazione schermo.
 
 ### 6. Resource Manager — monitor di sistema compatto
-**Flusso**: icona chip in menu bar → pannello al cursore con CPU (totale, per core e, a tendina, per app con gli helper sommati all'app), memoria (totale e, a tendina, per app: `ri_phys_footprint`), potenza (W, batteria), GPU, rete ↓↑, dischi esterni (spazio libero, espelli). Campiona ogni secondo solo mentre il pannello è aperto.
+**Flusso**: icona chip in menu bar → pannello al cursore con CPU (totale e, a tendina, per app con gli helper sommati all'app), memoria (totale e, a tendina, per app: `ri_phys_footprint`), potenza (W, batteria), GPU, rete ↓↑, dischi esterni (spazio libero, espelli). Campiona ogni secondo solo mentre il pannello è aperto.
 **API** (tutte pubbliche): `host_processor_info`, `host_statistics64`, IORegistry (`AppleSmartBattery`, `IOAccelerator` → `PerformanceStatistics`), `getifaddrs`, `FileManager.mountedVolumeURLs`. **Permessi**: nessuno.
 
 ### 7. Gesture — gesture del trackpad via tasti
@@ -249,6 +249,12 @@ Slider "Tastiera" nella sezione Display tramite `KeyboardBrightnessClient` (Core
 - [x] Resource Manager: memoria per app.
 - [x] Stay Up: tiene sveglio il Mac con durata.
 **Done**: ⌘Tab mostra le finestre dell'app selezionata sopra la sua icona; ⌥` passa tra due finestre di Safari; tocco ⌘ destro mostra la Scrivania.
+
+### Modifiche successive
+- [x] Switch unito a Glance (tre interruttori: Dock, ⌘Tab, ⌥`).
+- [x] Dispositivi in Resource Manager (dispositivi sulla rete Wi-Fi).
+- [x] Gesture: precedenza all'app, app escluse.
+- [x] Lingue: it, en, es, fr, de.
 
 ### Fase 7 — Menu unico e nuovi moduli
 - [x] Pannello principale con controlli rapidi e riquadri; impostazioni con barra laterale; icone proprie opzionali.

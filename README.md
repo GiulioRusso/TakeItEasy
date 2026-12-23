@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  macOS 14.2+ · Apple Silicon &amp; Intel · no network, no telemetry
+  macOS 14.2+ · Apple Silicon &amp; Intel · no telemetry
 </p>
 
 ---
@@ -22,13 +22,13 @@ quick controls for the tools you use (volume, microphone, CPU, clipboard, keep-a
 tiles to switch each tool on or off below. Every tool is an independent **module**: turn on only what you need,
 and macOS permissions are requested only when a module that needs them is switched on, never at launch.
 
-Everything runs locally. The app makes no network requests and collects nothing.
+Everything runs locally. The app collects nothing. Its only network use is Devices, which looks for devices on your local network when you open it (vendor names from Wireshark's `manuf` list).
 
 <p align="center">
   <img src="docs/screenshots/main-panel.png" width="360" alt="Main panel with quick controls and module tiles">
 </p>
 
-> The UI is currently in Italian.
+> The UI is available in Italian, English, Spanish, French and German.
 
 ## Modules
 
@@ -38,9 +38,8 @@ Everything runs locally. The app makes no network requests and collects nothing.
 | 📋 | **Clipboard** | Searchable clipboard history with pinned items and paste-as-plain-text. Skips passwords copied from password managers. |
 | 🎡 | **Wheel** | Select files in Finder, press the trigger, flick toward an action: images → PDF, convert, compress, resize, rotate, strip metadata, merge/split PDFs, video → MP4/GIF, zip, rename, open in Terminal… Output always goes *next to* the originals. |
 | 🎚️ | **Mixer** | Per-app volume, output device, microphone mute with push-to-talk, brightness for built-in and external (DDC) displays and the keyboard backlight. |
-| 🪟 | **Glance** | Hover a Dock icon → a bubble with live thumbnails of that app's windows. Click to raise, middle-click to close, type to filter. |
-| 🔀 | **Switch** | Window previews on top of the system ⌘Tab, plus ⌥` to cycle the windows of the current app. |
-| 📈 | **Resource Manager** | CPU (total, per core, per app), memory (total and per app), GPU, power draw, network, Bluetooth device batteries, external disks with eject. |
+| 👀 | **Glance** | Window previews when hovering the Dock and inside the system ⌘Tab (↑ to pick a window), plus ⌥` to cycle the windows of the current app. |
+| 📈 | **Resource Manager** | CPU (total, per app), memory (total and per app), GPU, power draw, network, Devices (devices on your Wi-Fi), Bluetooth device batteries, external disks with eject. |
 | ✋ | **Gesture** | Tap a modifier on its own to trigger a trackpad gesture, e.g. right ⌘ → Show Desktop. |
 | ☕ | **Stay Up** | Keeps your Mac awake for 15 min, 1–5 h or indefinitely, optionally letting the display sleep. |
 | ✨ | **Clean** | Locks the keyboard for a while so you can wipe it. |
@@ -96,8 +95,8 @@ Each permission is requested only when you switch on a module that needs it.
 
 | Permission | Used by | Why |
 |---|---|---|
-| Accessibility | Wheel, Glance, Switch, Gesture, Clipboard, Clean | read/press keys, raise windows, paste |
-| Screen Recording | Grab, Glance, Switch | OCR area capture and window thumbnails |
+| Accessibility | Wheel, Glance, Gesture, Clipboard, Clean | read/press keys, raise windows, paste |
+| Screen Recording | Grab, Glance | OCR area capture and window thumbnails |
 | Automation (Finder) | Wheel | read the Finder selection |
 | System Audio Recording | Mixer | per-app volume via Core Audio process taps |
 
@@ -144,7 +143,6 @@ flowchart TB
         Wheel
         Mixer
         Glance
-        Switch
         Resource[Resource Manager]
         Gesture
         StayUp[Stay Up]

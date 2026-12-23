@@ -42,7 +42,6 @@ nonisolated struct ResourceSnapshot: Sendable {
     /// False until per-app CPU has the two readings it needs.
     var appsMeasured = false
     var memoryApps: [AppUsage] = []
-    var cores: [Double] = []
     var memoryUsed: UInt64 = 0
     var memoryTotal: UInt64 = ProcessInfo.processInfo.physicalMemory
     var gpu: Double?
@@ -70,7 +69,7 @@ nonisolated final class ResourceSampler: @unchecked Sendable {
     /// `apps`: regular apps (pid → name), gathered on the main thread by the caller; nil skips the per-app lists.
     func sample(details: Bool, apps: [pid_t: String]?) -> ResourceSnapshot {
         var s = ResourceSnapshot()
-        (s.cpu, s.cores) = cpu()
+        s.cpu = cpu()
         s.memoryUsed = memoryUsed()
         if let apps {
             s.appsMeasured = lastProcessCPU != nil
@@ -92,12 +91,13 @@ nonisolated final class ResourceSampler: @unchecked Sendable {
 
     // MARK: CPU
 
-    private func cpu() -> (Double?, [Double]) {
+    /// Busy share across all cores.
+    private func cpu() -> Double? {
         var count: natural_t = 0
         var info: processor_info_array_t?
         var infoCount: mach_msg_type_number_t = 0
         guard host_processor_info(mach_host_self(), PROCESSOR_CPU_LOAD_INFO, &count, &info, &infoCount) == KERN_SUCCESS,
-              let info else { return (nil, []) }
+              let info else { return nil }
         defer {
             vm_deallocate(mach_task_self_, vm_address_t(bitPattern: info), vm_size_t(Int(infoCount) * MemoryLayout<integer_t>.stride))
         }
@@ -106,16 +106,15 @@ nonisolated final class ResourceSampler: @unchecked Sendable {
             [CPU_STATE_USER, CPU_STATE_SYSTEM, CPU_STATE_NICE, CPU_STATE_IDLE].map { Int64(UInt32(bitPattern: info[core * states + Int($0)])) }
         }
         defer { lastTicks = ticks }
-        guard let lastTicks, lastTicks.count == ticks.count else { return (nil, []) }
+        guard let lastTicks, lastTicks.count == ticks.count else { return nil }
         var busyAll: Int64 = 0, totalAll: Int64 = 0
-        let cores = zip(ticks, lastTicks).map { now, before -> Double in
+        for (now, before) in zip(ticks, lastTicks) {
             let d = zip(now, before).map { $0 - $1 }
             let busy = d[0] + d[1] + d[2], total = busy + d[3]
             busyAll += busy
             totalAll += total
-            return total > 0 ? Double(busy) / Double(total) : 0
         }
-        return (totalAll > 0 ? Double(busyAll) / Double(totalAll) : 0, cores)
+        return totalAll > 0 ? Double(busyAll) / Double(totalAll) : 0
     }
 
     // MARK: CPU per app
